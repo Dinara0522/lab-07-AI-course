@@ -56,4 +56,4 @@ The shop and demand are synthetic, with a fixed demand distribution and the supp
 
 ## AI-use declaration
 
-I used ChatGPT to help decompose the assignment, explain the algorithms, suggest and review implementation code, interpret the notebook outputs, and draft this justification. I ran the notebook in Google Colab, executed the supplied checks and experiments, and used the resulting outputs as the numerical evidence reported above. I reviewed the submitted code and report and am responsible for understanding, verifying and defending the work.
+I used ChatGPT to help decompose the assignment, explain the algorithms, suggest and review implementation code, interpret the notebook outputs, and draft this justification. I ran the notebook in Google Colab, executed the supplied checks and experiments, and used the resulting outputs as the numerical evidence reported above. I reviewed the submitted code and report and am responsible for understanding and verifying the work.
