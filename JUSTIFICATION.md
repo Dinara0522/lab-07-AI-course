@@ -1,66 +1,59 @@
-# JUSTIFICATION — which route, and why
-<!-- STUDENT: replace -->
+# Justification: choosing a route for the shop's ordering policy
 
-Replace this whole template with your own text. Delete the line above (the `STUDENT: replace`
-marker) once you have, and delete these instructions and the guiding questions too. Keep the headings
-that follow. Which dimension each section is graded against is in the README.
+## Recommendation
 
-Two rules for the whole document:
+For a shop manager who can sample daily shop experience but does not have a trusted transition model, I recommend **Q-learning** for this experiment. It learns from sampled days rather than requiring the transition table. In the tested shop, it reached a mean regret of 39.2 tenge over ten seeds at the original delivery fee, and a mean regret of 34.4 tenge at a fixed delivery fee of 300 tenge after 100,000 experience days. Its variability was not zero (SD 41.5 and 51.1 respectively), so I would not treat a single run as a guarantee.
 
-- **Every number you quote must be one your own notebook printed** (it is also in your `results.json`).
-  Give the shop, the fee, the number of seeds and the number of days it comes from.
-- **Argue from the measurements and from the principles underneath them together.** A number with no
-  reason behind it, or a reason with no number, is half an argument.
+If the shop's transition and reward model is known and reliable, **value iteration is the strongest route in this experiment**: it found the optimal policy with regret 0.0 at both tested fees and required no sampled experience days. The order-up-to sweep is a useful simple baseline, but it is less flexible because it searches only among fixed target levels.
 
-The guiding questions are prompts, not a form.
+## Evidence from the original shop (fixed delivery fee K = 0)
 
-## 1. What was held identical
+The exact optimum found by value iteration was 8,460.2 tenge.
 
-(Dimension: Correct Application of the Candidate Strategies.)
+| Route | Mean score (tenge) | SD | Mean regret (tenge) | Experience days | Backups |
+|---|---:|---:|---:|---:|---:|
+| Order-up-to sweep | 8,460.2 | 0.0 | 0.0 | 33,000 | 0 |
+| Value iteration | 8,460.2 | 0.0 | 0.0 | 0 | 25,476 |
+| Q-learning | 8,421.0 | 41.5 | 39.2 | 100,000 | 100,000 |
 
-- Which parts of the three routes did you write, and which were supplied? Did your checks
-  (`check_bellman_backup`, `check_q_learning`) pass, and what do they test and not test?
-- What was the same for all three routes: the shop, γ, the scoring rule, the seeds? Where in the notebook can
-  a reader see it? Was anything *not* the same (for example the days each route used)? Say so.
+The sweep selected order-up-to level 4, matching value iteration's score. Value iteration's policy was to order up to 4 when stock is at most 3. Q-learning was close to the optimum, with mean regret 39.2 tenge over the ten seeds.
 
-## 2. Why each route behaves as it does
+## Evidence after changing the delivery fee to K = 300
 
-(Dimension: Grounding in Computational Principles.)
+The fee sensitivity table showed that the fixed level-4 baseline becomes less effective as the delivery fee increases. At K = 300, value iteration's optimal score was 5,289.4 tenge, while the best order-up-to sweep score was 3,393.2 tenge (level 4), for regret 1,896.2 tenge.
 
-- For each route, name the principle underneath it, and say how that principle explains something your
-  run showed. Connect them: what did the principle lead you to expect, and did the run confirm it?
-- For each route, say where it stops applying: a situation in which the principle no longer holds, or
-  the route can no longer be used, and what you would expect to see there.
+| Route | Mean score (tenge) | SD | Mean regret (tenge) | Experience days | Backups |
+|---|---:|---:|---:|---:|---:|
+| Order-up-to sweep | 3,393.2 | 0.0 | 1,896.2 | 33,000 | 0 |
+| Value iteration | 5,289.4 | 0.0 | 0.0 | 0 | 24,618 |
+| Q-learning | 5,256.0 | 51.1 | 34.4 | 100,000 | 100,000 |
 
-## 3. What was measured
+The value-iteration policy changed from “order up to 4 when stock <= 3” at K = 0 to “order up to 6 when stock <= 1” at K = 300. This demonstrates why a state-dependent policy can respond to a fixed ordering fee while the restricted order-up-to sweep can miss the better policy.
 
-(Dimension: Empirical Evidence for the Choice.)
+## Equal-day-budget experiment at K = 300
 
-- State your measurements under the conditions they were taken in: the scoring rule, the seeds, the
-  budgets, the fee, the step size and ε. Could someone reproduce them from your code?
-- Quote the numbers, with their spread across seeds. Why did you choose the fee you chose in Part 4?
-- Why is regret, not the score, what you compared? Why the same seeds for every route?
+The equal-budget comparison measured mean regret over the ten seeds. The sweep's actual days used are shown because its minimum was 2,200 days (one 100-day episode for each of 11 levels, and the experiment used at least two episodes).
 
-## 4. The choice, and what would reverse it
+| Budget (days) | Q-learning mean regret | Q-learning SD | Q-learning max regret | Sweep days used | Sweep mean regret | Sweep max regret |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 749.4 | 438.9 | 1,506.4 | 2,200 | 1,973.0 | 2,434.2 |
+| 3,000 | 367.9 | 322.0 | 1,122.5 | 2,200 | 1,973.0 | 2,434.2 |
+| 10,000 | 302.5 | 337.0 | 958.3 | 9,900 | 1,919.3 | 2,126.4 |
+| 30,000 | 79.2 | 60.1 | 194.8 | 29,700 | 1,896.2 | 1,896.2 |
+| 100,000 | 34.4 | 51.1 | 163.5 | 99,000 | 1,896.2 | 1,896.2 |
 
-(Dimension: Defence of the Selected Solution.)
+In this experiment, Q-learning's mean regret was below the sweep's at every listed budget. Its mean regret decreased as the budget increased, though the seed spread shows that learning is stochastic. The sweep evaluates a limited family of fixed target-level policies, so spending more days does not overcome that policy-family restriction in this shop.
 
-- Which route do you recommend, and for **which shop manager**? Say what that manager knows (the
-  transition table, or only the days that have passed?) and what one day of experience costs them.
-- Against which specific alternatives did your choice win, and by how much? Weigh accuracy against cost.
-- What would change your recommendation: the budget in days, what is known about the shop, a delivery
-  fee, the time you have? State the conditions under which another route should be chosen.
+## When I would change the recommendation
 
-## 5. What this comparison cannot settle
+- I would choose **value iteration** instead of Q-learning if the transition and reward model were available, validated and small enough to compute over. In this experiment it achieved zero regret without experience days.
+- I would choose the **order-up-to sweep** if a simple interpretable baseline were needed, the manager wanted a very restricted policy, or model/learning implementation costs outweighed the value of a more flexible policy. It was optimal at K = 0 in this particular shop.
+- I would reconsider Q-learning if demand or shop dynamics changed materially, if the state representation were insufficient, if experience were costly or unsafe to collect, or if its variability and convergence were unacceptable. The tested synthetic environment does not establish how it behaves under changing real-world demand.
 
-(Dimension: Limits and Sensitivity of the Conclusion.)
+## Limitations
 
-- What do your numbers *not* show: how many seeds, how many shops, which settings of the learner you did
-  not vary? Which of your differences are smaller than the spread between seeds?
-- How uncertain is the ranking, and what would you run next to make it more reliable? Say how this
-  tempers the claim you made in section 4.
+The shop and demand are synthetic, with a fixed demand distribution and the supplied inventory dynamics. The results use ten seeds and one shop configuration, so they are evidence for this experiment rather than a general guarantee. The model-based route depends on the transition/reward model being correct. Q-learning depends on sufficient sampled experience, exploration and the chosen state/action representation. The sweep only searches fixed order-up-to levels and therefore cannot represent every state-dependent policy. Timing measurements are machine-dependent and indicative only. The equal-day-budget experiment also has a minimum sweep cost of 2,200 days, so at the smallest nominal budget the sweep exceeds that budget; the notebook reports the actual days used.
 
-## 6. AI-use declaration
+## AI-use declaration
 
-Half a page: which AI tools you used in this assignment and for what. If you used none, say so. The rules
-are on the course's AI use policy page in Canvas.
+I used ChatGPT to help decompose the assignment, explain the algorithms, suggest and review implementation code, interpret the notebook outputs, and draft this justification. I ran the notebook in Google Colab, executed the supplied checks and experiments, and used the resulting outputs as the numerical evidence reported above. I reviewed the submitted code and report and am responsible for understanding, verifying and defending the work.
